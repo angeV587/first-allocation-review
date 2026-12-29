@@ -343,6 +343,14 @@ textarea.control[data-field="reason.description"] { display: block; height: 28px
 .exInfo{margin-bottom:12px;font-size:14px}
 .shell .exGrid td.right{padding-right:18px}
 .shell .exQuery{margin-bottom:12px}
+@media(min-width:1281px){
+ .shell .exQuery{grid-template-columns:1fr 1fr 1.15fr .95fr;gap:6px 14px}
+ .shell .exQuery .field>label{flex-basis:78px}
+ 
+ .shell .exQuery .field:has([name=cat]) .control{padding-right:5px}
+}
+@media(max-width:1280px){.exQuery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.exGrid td .btn.text:hover{text-decoration:underline}
 </style><style>@font-face{font-family:somPF;src:local("PingFangSC-Regular"),local("PingFang SC Regular");font-weight:400}
 @font-face{font-family:somPF;src:local("PingFangSC-Medium"),local("PingFang SC Medium");font-weight:500}
 #app .xa{--b:#0080ff;--bg:#f4f5f7;--dim:#6e7b8c;--fg:#111425;--sub:#434955;--weak:#bcc0c7;--line:#e5e6eb;--red:#ff3b52;--green:#00a870;--safe:max(34px,env(safe-area-inset-bottom));--hair:1px;width:100%;height:100%;position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);font:400 14px/20px somPF,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--fg);text-align:left;letter-spacing:normal;-webkit-text-size-adjust:100%}
@@ -1012,7 +1020,7 @@ function importer(){
  if(failures.length){
  err('有 '+failures.length+' 行校验失败，已选门店未变更。请修正后重新导入。');
  $('#pcPreview').innerHTML=grid([['行号',60],['门店编码',170],['失败原因',200]],failures.map(r=>`<tr>${cells(r)}</tr>`).join(''),'pc-sub')+btn('导出失败数据','errors','download','text');
- $('[data-pc=errors]').onclick=()=>window.saveXLSX('导入失败数据.xlsx',[['门店编码','失败原因'],...failures.map(r=>r.slice(1))]);
+ $('[data-pc=errors]').onclick=()=>window.saveXLSX('导入失败数据.xlsx',[['行号','门店编码','失败原因'],...failures]);
  return;
  }
  proposed=[...codes].map(c=>M.shop(c));err('');
@@ -1076,7 +1084,7 @@ return '<label class="x-date-field"><span class="x-datetext">'+e(value||label)+'
 }
 function list(){
 let rows=m.docs().filter(d=>(tab?d.status==='审批中':d.user===m.me)&&d.id.toLowerCase().includes(kw.trim().toLowerCase())&&(!f.start||d.created.slice(0,10)>=f.start)&&(!f.end||d.created.slice(0,10)<=f.end)&&['org','region','user','status'].every(k=>!f[k]||d[k]===f[k])&&(!f.types||d.types.includes(f.types))&&(!f.cats||[...d.add,...d.remove].includes(f.cats))&&(!f.stores||d.stores.includes(f.stores)));
-return rows.map(d=>btn('detail','<div class="x-line"><span class="x-title">'+e(d.id)+'</span><span class="x-tag" style="color:'+color(d)+'">'+e(d.status)+'</span></div><div class="x-pad x-dark">'+e(ss(d)||'未选择门店')+'</div><div class="x-pad">'+summary(d)+'</div>'+(d.node&&d.status==='审批中'?'<div class="x-pad x-muted">'+e(d.node+' · '+d.owner)+'</div>':'')+'<div class="x-line x-sub x-pad x-list-foot"><span>'+e(d.user+'  '+d.created.slice(0,16))+'</span><span>'+e(m.effect(d)||'查看详情')+'</span></div>','x-card x-click',d.id)).join('')||'<div class="x-empty">'+icon('empty',40)+'暂无符合条件的申请<br>'+btn('clear','清空查询条件')+'</div>';
+return rows.map(d=>btn('detail','<div class="x-line"><span class="x-title">'+e(d.id)+'</span><span class="x-tag" style="color:'+color(d)+'">'+e(d.status)+'</span></div><div class="x-pad x-dark">'+e(ss(d)||'未选择门店')+'</div><div class="x-pad">'+summary(d)+'</div>'+(d.node&&d.status==='审批中'?'<div class="x-pad x-muted">'+e(d.node+' · '+d.owner)+'</div>':'')+'<div class="x-line x-sub x-pad x-list-foot"><span>'+e(d.user+'  '+d.created.slice(0,16))+'</span><span>'+e(m.effect(d)||'')+'</span></div>','x-card x-click',d.id)).join('')||'<div class="x-empty">'+icon('empty',40)+'暂无符合条件的申请<br>'+btn('clear','清空查询条件')+'</div>';
 }
 function content(){
 if(page==='list')return '<div class="x-tabs">'+['我的申请','待我审批'].map((t,i)=>btn('tab',t,tab===i?'chosen':'',i)).join('')+'</div><div class="x-search">'+search('kw','请输入申请单号搜索',kw)+btn('filter','筛选'+icon('filter'),Object.values(f).some(Boolean)?'chosen':'')+'</div><div class="x-scroll" id="xaList">'+list()+'</div>'+safe;
